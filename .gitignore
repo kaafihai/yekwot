@@ -1,0 +1,3 @@
+volumes/listmonk-uploads
+volumes/postgres-data
+backend/target
