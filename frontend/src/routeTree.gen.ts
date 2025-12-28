@@ -18,6 +18,7 @@ import { Route as appListsRouteImport } from './routes/(app)/lists'
 import { Route as appCampaignsRouteImport } from './routes/(app)/campaigns'
 import { Route as appCampaignsNewRouteImport } from './routes/(app)/campaigns_.new'
 import { Route as appCampaignsDateRouteImport } from './routes/(app)/campaigns.$date'
+import { Route as appCampaignsIdEditRouteImport } from './routes/(app)/campaigns_.$id.edit'
 
 const appRouteRoute = appRouteRouteImport.update({
   id: '/(app)',
@@ -63,6 +64,11 @@ const appCampaignsDateRoute = appCampaignsDateRouteImport.update({
   path: '/$date',
   getParentRoute: () => appCampaignsRoute,
 } as any)
+const appCampaignsIdEditRoute = appCampaignsIdEditRouteImport.update({
+  id: '/campaigns_/$id/edit',
+  path: '/campaigns/$id/edit',
+  getParentRoute: () => appRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/campaigns/$date': typeof appCampaignsDateRoute
   '/campaigns/new': typeof appCampaignsNewRoute
+  '/campaigns/$id/edit': typeof appCampaignsIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/campaigns/$date': typeof appCampaignsDateRoute
   '/campaigns/new': typeof appCampaignsNewRoute
+  '/campaigns/$id/edit': typeof appCampaignsIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/(app)/campaigns/$date': typeof appCampaignsDateRoute
   '/(app)/campaigns_/new': typeof appCampaignsNewRoute
+  '/(app)/campaigns_/$id/edit': typeof appCampaignsIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/campaigns/$date'
     | '/campaigns/new'
+    | '/campaigns/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/campaigns/$date'
     | '/campaigns/new'
+    | '/campaigns/$id/edit'
   id:
     | '__root__'
     | '/'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/(app)/campaigns/$date'
     | '/(app)/campaigns_/new'
+    | '/(app)/campaigns_/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -202,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appCampaignsDateRouteImport
       parentRoute: typeof appCampaignsRoute
     }
+    '/(app)/campaigns_/$id/edit': {
+      id: '/(app)/campaigns_/$id/edit'
+      path: '/campaigns/$id/edit'
+      fullPath: '/campaigns/$id/edit'
+      preLoaderRoute: typeof appCampaignsIdEditRouteImport
+      parentRoute: typeof appRouteRoute
+    }
   }
 }
 
@@ -222,6 +241,7 @@ interface appRouteRouteChildren {
   appListsRoute: typeof appListsRoute
   appSubscribersRoute: typeof appSubscribersRoute
   appCampaignsNewRoute: typeof appCampaignsNewRoute
+  appCampaignsIdEditRoute: typeof appCampaignsIdEditRoute
 }
 
 const appRouteRouteChildren: appRouteRouteChildren = {
@@ -229,6 +249,7 @@ const appRouteRouteChildren: appRouteRouteChildren = {
   appListsRoute: appListsRoute,
   appSubscribersRoute: appSubscribersRoute,
   appCampaignsNewRoute: appCampaignsNewRoute,
+  appCampaignsIdEditRoute: appCampaignsIdEditRoute,
 }
 
 const appRouteRouteWithChildren = appRouteRoute._addFileChildren(

@@ -1,6 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -9,28 +8,34 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { LinkButton } from "@/components/local/Link";
 
 export const Route = createFileRoute("/(app)/campaigns/$date")({
   component: RouteComponent,
 });
 
-type Campaign = {
-  id: string;
-  title: string;
-  description: string;
-  date: Date;
-  color: string;
-};
-
 function RouteComponent() {
   const navigate = useNavigate();
   const { date } = Route.useParams();
-
+  const { apiClient } = Route.useRouteContext();
   // Parse the date from the route parameter
-  const selectedDate = new Date(Number.parseInt(date));
+  const selectedTime = new Date(Number.parseInt(date));
 
   // Filter campaigns for the selected date
-  const dateCampaigns: Campaign[] = [];
+  // TODO, listmonk does not support filtering by date.
+  const { isLoading, isError, data } = apiClient.useQuery("get", "/campaigns");
+
+  const campaignsToShow =
+    data?.data?.results?.filter((r) => {
+      if (r.send_at) {
+        const sendDate = new Date(r.send_at);
+
+        return (
+          sendDate.getTime() >= selectedTime.getTime() &&
+          sendDate.getTime() < selectedTime.getTime() + 86400
+        );
+      }
+    }) || [];
 
   const handleClose = () => {
     navigate({ to: "/campaigns" });
@@ -41,7 +46,7 @@ function RouteComponent() {
       <SheetContent side="bottom" className="w-full h-1/2">
         <SheetHeader>
           <SheetTitle>
-            {selectedDate.toLocaleDateString("en-US", {
+            {selectedTime.toLocaleDateString("en-US", {
               weekday: "long",
               year: "numeric",
               month: "long",
@@ -49,32 +54,34 @@ function RouteComponent() {
             })}
           </SheetTitle>
           <SheetDescription>
-            {dateCampaigns.length === 0
+            {campaignsToShow.length === 0
               ? "No campaigns scheduled for this date"
-              : `${dateCampaigns.length} campaign${dateCampaigns.length !== 1 ? "s" : ""} scheduled`}
+              : `${campaignsToShow.length} campaign${campaignsToShow.length !== 1 ? "s" : ""} scheduled`}
           </SheetDescription>
         </SheetHeader>
 
-        <div className="mt-6 space-y-4">
-          {dateCampaigns.length > 0 ? (
-            dateCampaigns.map((campaign) => (
-              <div
+        <div className="space-y-4 px-4">
+          {campaignsToShow.length > 0 ? (
+            campaignsToShow.map((campaign) => (
+              <LinkButton
+                to={"/campaigns/$id/edit"}
+                params={{ id: campaign.id!.toString() }}
                 key={campaign.id}
-                className="p-4 rounded-lg border"
-                style={{
-                  borderLeftWidth: "4px",
-                  borderLeftColor: campaign.color,
-                }}
+                className="w-full h-auto justify-start"
+                variant={"outline"}
               >
-                <h3 className="font-semibold text-base mb-2">
-                  {campaign.title}
-                </h3>
-                {campaign.description && (
-                  <p className="text-sm text-muted-foreground">
-                    {campaign.description}
-                  </p>
-                )}
-              </div>
+                <span className="inline-flex flex-col items-start gap-2">
+                  <h3 className="font-semibold text-base">
+                    {campaign.subject}
+                  </h3>
+                  <h4>{campaign.send_at}</h4>
+                  {campaign.tags && (
+                    <p className="text-sm text-muted-foreground">
+                      {campaign.tags}
+                    </p>
+                  )}
+                </span>
+              </LinkButton>
             ))
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center">

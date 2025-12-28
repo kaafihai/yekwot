@@ -5,7 +5,6 @@ import {
   type RegisteredRouter,
   type ValidateLinkOptions,
 } from "@tanstack/react-router";
-import { Home, Settings, Users, FileText } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -24,6 +23,7 @@ import {
 
 export const Route = createFileRoute("/(app)")({
   component: RouteComponent,
+  beforeLoad: () => {},
 });
 
 const ROUTES: {
@@ -61,9 +61,17 @@ function RouteComponent() {
               <SidebarMenu>
                 {ROUTES.map((r, i) => (
                   <SidebarMenuItem key={i}>
-                    <Link {...r.link}>
-                      <SidebarMenuButton>{r.label}</SidebarMenuButton>
-                    </Link>
+                    <SidebarMenuButton
+                      activeProps={{
+                        "data-active": "true",
+                      }}
+                      activeOptions={{
+                        exact: true,
+                      }}
+                      to={r.link.to}
+                    >
+                      {r.label}
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
