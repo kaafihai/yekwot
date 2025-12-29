@@ -67,6 +67,7 @@ services:
 
   zitadel:
     image: ghcr.io/zitadel/zitadel:latest
+    restart: unless-stopped
     container_name: zitadel
     command: start-from-init --masterkey "${ZITADEL_MASTERKEY:-MasterkeyNeedsToHave32Characters}"
     environment:
@@ -150,6 +151,7 @@ services:
 
   login:
     image: ghcr.io/zitadel/zitadel-login:latest
+    restart: unless-stopped
     container_name: zitadel-login
     # If you can't use the network_mode service:zitadel, you can pass the environment variables ZITADEL_API_URL=http://zitadel:8080 and CUSTOM_REQUEST_HEADERS=Host:localhost instead.
     environment:
